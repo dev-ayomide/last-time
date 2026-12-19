@@ -64,7 +64,7 @@ export const FAMILIES = [
     gap: 'staying out from under the load',
     ask: 'Secure what can fall, and keep everyone out from under it.',
     ev: /falling object|dislodged|flying|discharged|swinging|struck by (other )?(falling|object)|dropped/i,
-    ok: /hard\s?hat|helmet|exclusion zone|barricad|cordon|secur(e|ed|ing) (the )?(load|tool|material|item|panel)|tag\s?line|tether|stand clear|keep clear|clear of the load|(safety|protective) (glasses|goggles|eyewear)|eye protection|stay(ing)? out from under/i,
+    ok: /hard\s?hat|helmet|exclusion zone|barricad|cordon|secur(e|ed|ing) (the )?(load|tool|material|item|panel)|tag\s?line|tether|stand clear|keep clear|clear of the load|(safety|protective) (glasses|goggles|eyewear)|eye protection|(stay|keep)(ing)?\s+(\w+\s+)?out from under|secur(e|ed|ing) (what|anything|everything|whatever)/i,
   },
   {
     id: 'crush',

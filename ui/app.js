@@ -143,7 +143,7 @@ function procedure() {
    ${miss.map((c) => `<div class="gap"><h3>It never mentions ${esc(c.gap)}.</h3><p><b>${c.count} of ${c.total}</b> people here were ${esc(c.label)}.</p><p class="add">Add: ${esc(c.ask)}</p></div>`).join('')}
    ${!miss.length ? `<div class="good"><h3>${checks.length ? 'It mentions every main cause.' : 'Too few reports to compare.'}</h3><p>${checks.length ? 'Being written down is not the same as being done. Read the briefing with the crew.' : 'Use your own judgment for this job.'}</p></div>` : ''}
    ${ok.length ? `<ul class="covered">${ok.map((c) => `<li><b>${esc(c.gap[0].toUpperCase() + c.gap.slice(1))}:</b> your page says “${esc(c.quote.slice(0, 180))}”</li>`).join('')}</ul>` : ''}
-   ${miss.length && p.id ? (S.added ? `<p class="done" role="status">Added to the page. <a href="${esc(S.added)}" data-link>Open it in Confluence</a></p>` : `<button type="button" data-add ${S.adding ? 'disabled' : ''}>${S.adding ? 'Adding…' : `Add ${miss.length === 1 ? 'this warning' : 'these warnings'} to the page`}</button>${S.addErr ? `<p class="err" role="alert">${esc(S.addErr)}</p>` : ''}`) : ''}
+   ${S.added ? `<p class="done" role="status">Added to the page. <a href="${esc(S.added)}" data-link>Open it in Confluence</a></p>` : miss.length && p.id ? `<button type="button" data-add ${S.adding ? 'disabled' : ''}>${S.adding ? 'Adding…' : `Add ${miss.length === 1 ? 'this warning' : 'these warnings'} to the page`}</button>${S.addErr ? `<p class="err" role="alert">${esc(S.addErr)}</p>` : ''}` : ''}
    <p class="quiet">This check looks for words in your text. It can tell you something is missing, not that a step is good enough.</p>`;
 }
 const currentBrief = () =>
@@ -320,7 +320,7 @@ async function act(e) {
   if (!t) return;
   const d = t.dataset;
   if ('close' in d) host.close();
-  else if ('expand' in d) host.expand(S.issue);
+  else if ('expand' in d) host.expand(S.issue, () => S.page?.id && openPage(S.page.id));
   else if (d.try) run(d.try);
   else if (d.go) go(S.at + +d.go);
   else if (d.page) openPage(d.page);
@@ -337,6 +337,7 @@ async function act(e) {
     }
   } else if ('reset' in d) {
     S.page = null;
+    S.added = null;
     paint('#proc', procedure);
     paint('#brief', brief);
   } else if ('add' in d) {
@@ -345,12 +346,14 @@ async function act(e) {
     S.addErr = '';
     paint('#proc', procedure);
     try {
-      const u = await host.addWarnings(
-        S.page.id,
-        S.res.query,
-        checkProcedure(S.page.text, S.res.counts).filter((c) => !c.covered),
-      );
-      if (seq === S.seq) S.added = u;
+      const gaps = checkProcedure(S.page.text, S.res.counts).filter((c) => !c.covered);
+      const url = await host.addWarnings(S.page.id, S.res.query, gaps);
+      if (seq === S.seq) {
+        // The page now contains these sentences, so check it again with them in.
+        S.page = { ...S.page, text: `${S.page.text}\n${gaps.map((g) => g.ask).join('\n')}` };
+        S.added = url;
+        paint('#brief', brief);
+      }
     } catch (x) {
       S.addErr = 'Could not change the page. Check that you can edit it, then try again.';
     }
@@ -438,6 +441,7 @@ async function start() {
         return;
       }
       S.page = { title: 'Your pasted steps', text };
+      S.added = null;
       paint('#proc', procedure);
       paint('#brief', brief);
     }

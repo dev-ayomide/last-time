@@ -64,3 +64,9 @@ for (const [danger, sentence, covered] of ROWS) {
     assert.equal(checkProcedure(sentence, only(danger))[0].covered, !!covered);
   });
 }
+
+test('adding our own warning closes the gap it was written for', () => {
+  for (const f of FAMILIES.filter((x) => x.ask)) {
+    assert.equal(checkProcedure(f.ask, only(f.id))[0].covered, true, `${f.id}: "${f.ask}"`);
+  }
+});

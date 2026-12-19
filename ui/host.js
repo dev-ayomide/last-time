@@ -30,7 +30,7 @@ export const host = {
       counts: gaps.map((g) => [g.count, g.total]),
     }),
   postBrief: (issue, brief) => invoke('postBrief', { issue, brief }),
-  expand: (issue) => new Modal({ resource: 'app', size: 'max', context: { issue } }).open(),
+  expand: (issue, onClose) => new Modal({ resource: 'app', size: 'max', context: { issue }, onClose }).open(),
   close: () => view.close(),
   sample: () => invoke('sample'),
   open: (u) => router.open(u),
