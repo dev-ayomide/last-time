@@ -10,7 +10,7 @@
   },
   "version": "1.0.0",
   "scripts": {
-    "test": "node --test test/engine.test.mjs test/server.test.mjs",
+    "test": "node --test test/engine.test.mjs test/procedure.test.mjs test/server.test.mjs",
     "data": "node tools/build-data.mjs data-src/*.csv data",
     "build": "node tools/build-ui.mjs",
     "preview": "node tools/build-ui.mjs --mock"

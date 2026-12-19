@@ -17,6 +17,7 @@ modules:
   jira:globalPage:
     - key: last-time-home
       title: Last Time
+      icon: resource:app;icon.svg
       resource: app
       layout: blank
       resolver:
@@ -24,6 +25,7 @@ modules:
   jira:issueContext:
     - key: last-time-issue
       title: Last Time
+      icon: resource:app;icon.svg
       label: Who got hurt doing this
       description: See the people hurt doing this job, and what your procedure leaves out.
       resource: app
@@ -32,6 +34,7 @@ modules:
   rovo:agent:
     - key: last-time-agent
       name: Last Time
+      icon: resource:app;icon.svg
       description: Finds real people hurt doing the job you are about to do, checks your procedure for the danger it leaves out, and briefs your crew.
       prompt: resource:prompts;agent.txt
       conversationStarters:

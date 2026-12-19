@@ -36,9 +36,23 @@ Notes:
 
 Nothing is sent outside Atlassian. There is no server, no outside AI service and no tracking.
 
+## Use it from other AI tools
+
+Last Time also works from your own Rovo agents and from outside AI tools, through `rovo:mcp`. Both tools are read-only.
+
+**In a Rovo Studio agent:** create or edit an agent, choose **Add tools**, then **Last Time** under Connected apps.
+
+**In an outside AI tool:**
+1. An admin opens Atlassian Administration, then **Apps → Sites → your site → Connected apps → Last Time**, and turns the tools on.
+2. Add this server to your tool: `https://mcp.atlassian.com/forge/1513c2b1-4893-44a0-9df4-a02d275b2b52`. In Claude Code: `claude mcp add --transport http last-time https://mcp.atlassian.com/forge/1513c2b1-4893-44a0-9df4-a02d275b2b52`
+3. Sign in to Atlassian when asked.
+
+[skills/last-time/SKILL.md](skills/last-time/SKILL.md) tells the AI tool how to use the results honestly.
+
 ## What it will not do
 
 - **Pretend.** If nothing matches, it says so, and says that does not mean the job is safe. It never fills the list with unrelated reports.
+- **Be fooled easily.** "Turn off the lights" is not locking out a machine. 53 tricky sentences are tested in `test/procedure.test.mjs`.
 - **Approve a job.** It finds missing words. It cannot tell you that a step is good enough.
 - **Name anyone.** Employer names, addresses and map locations were removed before the data went into the app.
 
@@ -54,7 +68,7 @@ Needs Node 22 or later and the Forge CLI.
 
 ```
 npm install
-npm test          # search, procedure check and server tests
+npm test          # 70 tests: search, procedure check and server
 npm run build     # builds the interface into static/app
 forge deploy
 ```
