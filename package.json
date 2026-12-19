@@ -1,0 +1,18 @@
+{
+  "private": true,
+  "name": "last-time",
+  "dependencies": {
+    "@fontsource/overpass": "^5.3.1",
+    "@forge/api": "^8.6.1",
+    "@forge/bridge": "^7.5.1",
+    "@forge/resolver": "^2.0.2",
+    "esbuild": "^0.28.2"
+  },
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test test/engine.test.mjs test/server.test.mjs",
+    "data": "node tools/build-data.mjs data-src/*.csv data",
+    "build": "node tools/build-ui.mjs",
+    "preview": "node tools/build-ui.mjs --mock"
+  }
+}

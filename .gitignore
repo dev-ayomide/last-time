@@ -1,0 +1,8 @@
+node_modules
+data-src
+preview
+static
+.env
+.claude
+SUBMISSION.md
+forge.sh

@@ -1,0 +1,119 @@
+app:
+  id: ari:cloud:ecosystem::app/1513c2b1-4893-44a0-9df4-a02d275b2b52
+  runtime:
+    name: nodejs22.x
+    memoryMB: 1024
+  rovo:
+    tag: lsttim
+    description: Real injury reports for the job you are about to do, and what your procedure leaves out
+    keywords:
+      - safety
+      - job briefing
+      - injuries
+  package:
+    extraFiles:
+      - data/*
+modules:
+  jira:globalPage:
+    - key: last-time-home
+      title: Last Time
+      resource: app
+      layout: blank
+      resolver:
+        function: resolver
+  jira:issueContext:
+    - key: last-time-issue
+      title: Last Time
+      label: Who got hurt doing this
+      description: See the people hurt doing this job, and what your procedure leaves out.
+      resource: app
+      resolver:
+        function: resolver
+  rovo:agent:
+    - key: last-time-agent
+      name: Last Time
+      description: Finds real people hurt doing the job you are about to do, checks your procedure for the danger it leaves out, and briefs your crew.
+      prompt: resource:prompts;agent.txt
+      conversationStarters:
+        - Who got hurt replacing a conveyor roller?
+        - What does our procedure leave out?
+        - Brief my crew for this work item
+      actions:
+        - find-injuries
+        - check-procedure
+        - post-briefing
+  action:
+    - key: find-injuries
+      name: Find past injuries
+      function: findInjuries
+      actionVerb: GET
+      description: Searches 106,827 real OSHA severe injury reports for people hurt doing a job. Returns counts by cause and verbatim reports with their OSHA report IDs. Give either the job in plain words or a Jira work item key.
+      inputs:
+        job:
+          title: Job
+          type: string
+          required: false
+          description: The task and equipment in plain words, for example "clean the meat slicer".
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: A Jira work item whose summary names the job.
+    - key: check-procedure
+      name: Check a procedure
+      function: checkProcedureAction
+      actionVerb: GET
+      description: Compares a Confluence procedure with what really hurt people doing the job. Returns dangers the text never mentions and, for the ones it does, the exact sentence. Finds the page itself when no page ID is given.
+      inputs:
+        job:
+          title: Job
+          type: string
+          required: true
+          description: The task and equipment in plain words.
+        pageId:
+          title: Confluence page ID
+          type: string
+          required: false
+          description: The procedure page. Leave empty to let the app find it.
+    - key: post-briefing
+      name: Post crew briefing
+      function: postBriefingAction
+      actionVerb: CREATE
+      description: Posts a one-minute crew briefing as a comment on a Jira work item. Call only after the person has read the briefing and said yes.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: The Jira work item to comment on.
+  rovo:mcp:
+    - key: last-time-mcp
+      name: Last Time
+      tools:
+        - find-injuries
+        - check-procedure
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: findInjuries
+      handler: index.findInjuries
+    - key: checkProcedureAction
+      handler: index.checkProcedureAction
+    - key: postBriefingAction
+      handler: index.postBriefingAction
+resources:
+  - key: app
+    path: static/app
+  - key: prompts
+    path: resource/prompts
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - search:confluence
+    - read:space:confluence
+    - read:page:confluence
+    - write:page:confluence
+  content:
+    styles:
+      - unsafe-inline
