@@ -43,7 +43,7 @@ Last Time also works from your own Rovo agents and from outside AI tools, throug
 **In a Rovo Studio agent:** create or edit an agent, choose **Add tools**, then **Last Time** under Connected apps.
 
 **In an outside AI tool:**
-1. An admin opens Atlassian Administration, then **Apps → Sites → your site → Connected apps → Last Time → View app details → Tools**, and turns the tools on.
+1. An admin opens Atlassian Administration, then **Apps → Sites → your site → Connected apps → Last Time → View app details → Tools**, and turns the tools on. Jira and Confluence each have their own switch. Turn on both.
 2. Add this server to your tool: `https://mcp.atlassian.com/forge/1513c2b1-4893-44a0-9df4-a02d275b2b52`. In Claude Code: `claude mcp add --transport http last-time https://mcp.atlassian.com/forge/1513c2b1-4893-44a0-9df4-a02d275b2b52`
 3. Sign in to Atlassian when asked.
 
